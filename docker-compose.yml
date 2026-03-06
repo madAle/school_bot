@@ -1,0 +1,14 @@
+services:
+  waha:
+    image: devlikeapro/waha
+    ports:
+      - "3000:3000"
+    environment:
+      - WHATSAPP_DEFAULT_ENGINE=WEBJS
+      - WAHA_PRINT_QR=true
+      - WHATSAPP_RESTART_ALL_SESSIONS=true
+    volumes:
+      - waha_data:/tmp/waha-sessions
+
+volumes:
+  waha_data:

@@ -1,0 +1,40 @@
+# Provider WhatsApp: "waha" (non ufficiale, gratuito) o "meta_cloud" (ufficiale Meta)
+provider: "waha"
+
+# WAHA - WhatsApp HTTP API (solo se provider: waha)
+waha:
+  api_url: "http://localhost:3000"
+  session_name: "school-bot"
+
+# Meta Cloud API (solo se provider: meta_cloud)
+# Richiede: export WHATSAPP_ACCESS_TOKEN="your-token"
+meta_cloud:
+  phone_number_id: "XXXXXXXXXX"
+  verify_token: "my-secret-verify-token"
+  api_version: "v21.0"
+
+# ID del gruppo WhatsApp (lo trovi nei log quando ricevi il primo messaggio)
+# WAHA usa formato "XXXXXXXXXX@g.us", Meta Cloud usa l'ID numerico del gruppo
+group_id: "XXXXXXXXXX@g.us"
+
+# Numeri di telefono autorizzati a generare traduzioni (formato internazionale senza +)
+# Esempio: 393331234567 per +39 333 1234567
+# NON includere suffissi come @c.us — vengono aggiunti automaticamente per WAHA
+authorized_contacts:
+  - "39XXXXXXXXXX"
+  - "39XXXXXXXXXX"
+
+# Lingue target per la traduzione
+languages:
+  - name: "Italiano"
+    flag: "\U0001F1EE\U0001F1F9"
+    code: "it"
+  - name: "\u0627\u0644\u0639\u0631\u0628\u064A\u0629"
+    flag: "\U0001F1F8\U0001F1E6"
+    code: "ar"
+  - name: "\u0627\u0631\u062F\u0648"
+    flag: "\U0001F1F5\U0001F1F0"
+    code: "ur"
+
+# Porta del server Sinatra (per ricevere webhook)
+server_port: 4567
