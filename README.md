@@ -6,7 +6,7 @@ Bot per gruppo WhatsApp scolastico che traduce automaticamente i messaggi dei co
 
 - Ruby 3.x
 - Docker e Docker Compose (solo per WAHA)
-- API key Anthropic (Claude)
+- API key per il provider LLM scelto (Claude o Gemini)
 
 ## Provider WhatsApp
 
@@ -17,6 +17,13 @@ Il bot supporta due provider, configurabili in `config.yml`:
 | **WAHA** (`waha`) | Gratuito, nessun account business | Non ufficiale, rischio ban |
 | **Meta Cloud API** (`meta_cloud`) | Ufficiale, zero rischio ban, gratis fino a 1000 conv/mese | Richiede account Meta Business |
 
+## Provider LLM (traduzione)
+
+| Provider | Pro | Contro |
+|----------|-----|--------|
+| **Gemini** (`gemini`) | Gratuito (15 req/min, 1M token/giorno), multimodale | Richiede account Google |
+| **Claude** (`claude`) | Qualità eccellente, multimodale | A pagamento ($5 credito iniziale) |
+
 ## Setup comune
 
 ### 1. Installa le dipendenze Ruby
@@ -25,15 +32,36 @@ Il bot supporta due provider, configurabili in `config.yml`:
 bundle install
 ```
 
-### 2. Configura le variabili d'ambiente
+### 2. Configura la API key per il provider LLM scelto
+
+#### Gemini (gratuito)
+
+1. Vai su https://aistudio.google.com/apikey
+2. Fai login con il tuo account Google
+3. Clicca **Create API Key**
+4. Copia la chiave e configurala:
+
+```bash
+export GEMINI_API_KEY="..."
+```
+
+#### Claude (a pagamento, $5 credito iniziale)
+
+1. Vai su https://console.anthropic.com e crea un account
+2. Vai su **API Keys** nella sidebar
+3. Clicca **Create Key**, dagli un nome (es. "school-bot")
+4. Copia la chiave (mostrata solo una volta) e configurala:
 
 ```bash
 export ANTHROPIC_API_KEY="sk-ant-..."
 ```
 
+> Per continuare a usare Claude dopo il credito iniziale, aggiungi una carta in **Settings > Billing**.
+
 ### 3. Modifica `config.yml`
 
-- Scegli il provider: `provider: "waha"` o `provider: "meta_cloud"`
+- Scegli il provider WhatsApp: `provider: "waha"` o `provider: "meta_cloud"`
+- Scegli il provider LLM: `llm_provider: "gemini"` o `llm_provider: "claude"`
 - Inserisci l'ID del gruppo WhatsApp in `group_id`
 - Aggiungi i numeri autorizzati in `authorized_contacts` (formato: `39XXXXXXXXXX`, senza `@c.us`)
 
@@ -107,7 +135,7 @@ ruby app.rb
 1. Un contatto autorizzato (es. una maestra) invia un messaggio nel gruppo
 2. Il provider (WAHA o Meta) inoltra il messaggio al bot via webhook
 3. Il bot verifica che il mittente sia nella lista autorizzati
-4. Il messaggio viene inviato a Claude API per la traduzione
+4. Il messaggio viene inviato all'LLM (Gemini o Claude) per la traduzione
 5. Le traduzioni vengono inviate nel gruppo
 
 ## Esempio di output

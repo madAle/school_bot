@@ -7,6 +7,8 @@ require "logger"
 
 require_relative "lib/waha_client"
 require_relative "lib/meta_cloud_client"
+require_relative "lib/llm/claude_provider"
+require_relative "lib/llm/gemini_provider"
 require_relative "lib/translator"
 require_relative "lib/message_handler"
 
@@ -15,20 +17,34 @@ CONFIG = YAML.load_file(File.join(__dir__, "config.yml"))
 LOGGER = Logger.new($stdout)
 LOGGER.level = ENV.fetch("LOG_LEVEL", "INFO")
 
-PROVIDER = CONFIG.fetch("provider", "waha")
-LOGGER.info "Using WhatsApp provider: #{PROVIDER}"
+# WhatsApp provider
+WA_PROVIDER = CONFIG.fetch("provider", "waha")
+LOGGER.info "Using WhatsApp provider: #{WA_PROVIDER}"
 
-# Initialize client based on provider
-client = case PROVIDER
+client = case WA_PROVIDER
 when "waha"
   WahaClient.new(config: CONFIG, logger: LOGGER)
 when "meta_cloud"
   MetaCloudClient.new(config: CONFIG, logger: LOGGER)
 else
-  raise "Unknown provider: #{PROVIDER}. Use 'waha' or 'meta_cloud'."
+  raise "Unknown WhatsApp provider: #{WA_PROVIDER}. Use 'waha' or 'meta_cloud'."
+end
+
+# LLM provider
+LLM_PROVIDER = CONFIG.fetch("llm_provider", "claude")
+LOGGER.info "Using LLM provider: #{LLM_PROVIDER}"
+
+llm = case LLM_PROVIDER
+when "claude"
+  ClaudeProvider.new(logger: LOGGER)
+when "gemini"
+  GeminiProvider.new(logger: LOGGER)
+else
+  raise "Unknown LLM provider: #{LLM_PROVIDER}. Use 'claude' or 'gemini'."
 end
 
 translator = Translator.new(
+  llm: llm,
   languages: CONFIG["languages"],
   logger: LOGGER
 )
@@ -52,7 +68,7 @@ Thread.new do
   begin
     webhook_url = "http://host.docker.internal:#{CONFIG.fetch("server_port", 4567)}/webhook"
     settings.whatsapp_client.setup(webhook_url: webhook_url)
-    if PROVIDER == "waha"
+    if WA_PROVIDER == "waha"
       LOGGER.info "Scan QR code at #{CONFIG.dig("waha", "api_url")}/dashboard to connect WhatsApp"
     end
   rescue => e
@@ -89,7 +105,7 @@ end
 # Health check
 get "/health" do
   content_type :json
-  { status: "ok", provider: PROVIDER, timestamp: Time.now.iso8601 }.to_json
+  { status: "ok", whatsapp: WA_PROVIDER, llm: LLM_PROVIDER, timestamp: Time.now.iso8601 }.to_json
 end
 
 LOGGER.info "School Bot starting on port #{CONFIG.fetch("server_port", 4567)}"

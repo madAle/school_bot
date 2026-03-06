@@ -1,6 +1,11 @@
 # Provider WhatsApp: "waha" (non ufficiale, gratuito) o "meta_cloud" (ufficiale Meta)
 provider: "waha"
 
+# Provider LLM: "claude" o "gemini" (gratuito)
+# Claude richiede: export ANTHROPIC_API_KEY="sk-ant-..."
+# Gemini richiede: export GEMINI_API_KEY="..."
+llm_provider: "gemini"
+
 # WAHA - WhatsApp HTTP API (solo se provider: waha)
 waha:
   api_url: "http://localhost:3000"
